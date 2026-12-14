@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-Act-Check für Betriebe | Rischer SILA KI</title>
+<meta name="description" content="Selbstcheck: Was der EU AI Act für Ihren Betrieb bedeutet. Ihre Antworten bleiben in Ihrem Browser.">
+<meta name="robots" content="noindex">
+<style>
+  :root {
+    --ink: #22303A;
+    --ink-soft: #4A5862;
+    --concrete: #E9EAE6;
+    --steel: #9AA3A8;
+    --signal: #F9A800;
+    --white: #FFFFFF;
+    --ok: #2E6B45;
+    --ok-bg: #E4EFE7;
+    --warn: #8A5A00;
+    --warn-bg: #FBF0D6;
+    --bad: #A3261D;
+    --bad-bg: #F6E1DE;
+    --font: "Bahnschrift", "DIN Alternate", "Barlow", "Arial Narrow", Arial, sans-serif;
+    --text: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--white);
+    color: var(--ink);
+    font-family: var(--text);
+    font-size: 17px;
+    line-height: 1.55;
+  }
+  header.top {
+    border-bottom: 1px solid var(--steel);
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+  }
+  .brand { font-family: var(--font); font-size: 18px; letter-spacing: 0.01em; }
+  .brand b { font-weight: 600; }
+  .claim { font-family: var(--font); font-size: 14px; color: var(--ink-soft); }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1, h2, h3 { font-family: var(--font); font-weight: 600; line-height: 1.2; margin: 0 0 12px; }
+  h1 { font-size: 38px; }
+  h2 { font-size: 26px; margin-top: 8px; }
+  h3 { font-size: 20px; }
+  p { margin: 0 0 14px; }
+  .lead { font-size: 19px; color: var(--ink-soft); max-width: 62ch; }
+  .facts { border-left: 4px solid var(--signal); background: var(--concrete); padding: 16px 20px; margin: 24px 0; }
+  .facts p:last-child { margin-bottom: 0; }
+  label.field { display: block; font-weight: 600; margin: 20px 0 6px; }
+  input[type=text] {
+    width: 100%; max-width: 420px; padding: 10px 12px; font-size: 17px;
+    border: 1px solid var(--steel); border-radius: 2px; color: var(--ink);
+  }
+  input[type=text]:focus { outline: 3px solid var(--signal); outline-offset: 1px; }
+  .btn {
+    font-family: var(--font); font-size: 18px; font-weight: 600;
+    background: var(--signal); color: var(--ink); border: 0; border-radius: 2px;
+    padding: 12px 22px; cursor: pointer;
+  }
+  .btn:hover { filter: brightness(0.95); }
+  .btn:focus-visible, .ghost:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .ghost {
+    font-family: var(--font); font-size: 17px; background: none; color: var(--ink);
+    border: 1px solid var(--steel); border-radius: 2px; padding: 11px 18px; cursor: pointer;
+  }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 28px; }
+  .small { font-size: 14px; color: var(--ink-soft); }
+
+  .progress { display: flex; gap: 4px; margin: 0 0 28px; }
+  .progress span { flex: 1; height: 6px; background: var(--concrete); }
+  .progress span.done { background: var(--ink); }
+  .progress span.now { background: var(--signal); }
+  .step-label { font-family: var(--font); font-size: 15px; color: var(--ink-soft); margin-bottom: 6px; }
+  .why { color: var(--ink-soft); font-size: 15px; margin-bottom: 18px; }
+
+  fieldset { border: 0; padding: 0; margin: 0 0 26px; }
+  legend { font-weight: 600; font-size: 18px; margin-bottom: 4px; padding: 0; }
+  .hint { font-size: 15px; color: var(--ink-soft); margin-bottom: 10px; }
+  .opt {
+    display: flex; gap: 12px; align-items: flex-start;
+    border: 1px solid var(--steel); border-radius: 2px; padding: 10px 14px; margin-bottom: 8px;
+    cursor: pointer; background: var(--white);
+  }
+  .opt:hover { background: #F6F6F3; }
+  .opt input { margin-top: 5px; accent-color: var(--ink); width: 18px; height: 18px; flex: none; }
+  .opt:has(input:checked) { border-color: var(--ink); background: var(--concrete); }
+  .opt:has(input:focus-visible) { outline: 3px solid var(--signal); outline-offset: 1px; }
+  .missing { color: var(--bad); font-weight: 600; margin-top: 8px; }
+
+  /* Report */
+  .report-head { border-bottom: 2px solid var(--ink); padding-bottom: 14px; margin-bottom: 24px; }
+  .meta { font-size: 14px; color: var(--ink-soft); }
+  .summary { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 8px; }
+  .pill { font-family: var(--font); padding: 6px 12px; border-radius: 2px; font-size: 16px; }
+  .pill.bad { background: var(--bad-bg); color: var(--bad); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .area { border: 1px solid var(--steel); border-radius: 2px; margin: 0 0 16px; page-break-inside: avoid; break-inside: avoid; }
+  .area-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 12px 16px; border-bottom: 1px solid var(--concrete); }
+  .area-head h3 { margin: 0; }
+  .status { font-family: var(--font); font-size: 15px; padding: 3px 10px; border-radius: 2px; white-space: nowrap; }
+  .status.bad { background: var(--bad-bg); color: var(--bad); }
+  .status.warn { background: var(--warn-bg); color: var(--warn); }
+  .status.ok { background: var(--ok-bg); color: var(--ok); }
+  .status.na { background: var(--concrete); color: var(--ink-soft); }
+  .area-body { padding: 12px 16px 4px; }
+  .area-body .law { font-size: 15px; color: var(--ink-soft); }
+  .area-body ul { margin: 0 0 12px; padding-left: 20px; }
+  ol.todo { padding-left: 22px; }
+  ol.todo li { margin-bottom: 10px; }
+  table.dates { border-collapse: collapse; width: 100%; margin: 8px 0 20px; font-size: 15px; }
+  table.dates th, table.dates td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--concrete); vertical-align: top; }
+  table.dates th { font-family: var(--font); font-weight: 600; border-bottom: 2px solid var(--ink); }
+  .next { background: var(--concrete); padding: 18px 20px; margin: 28px 0; }
+  .next h3 { margin-top: 0; }
+  .disclaimer { font-size: 13px; color: var(--ink-soft); border-top: 1px solid var(--steel); padding-top: 12px; margin-top: 28px; }
+  footer.bottom { border-top: 1px solid var(--steel); padding: 14px 24px; font-size: 13px; color: var(--ink-soft); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .hidden { display: none !important; }
+
+  @media (max-width: 560px) {
+    h1 { font-size: 30px; }
+    main { padding-top: 28px; }
+    .claim { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media print {
+    @page { size: A4; margin: 16mm 14mm; }
+    body { font-size: 11.5pt; }
+    header.top, footer.bottom, .noprint { display: none !important; }
+    main { padding: 0; max-width: none; }
+    .area, .next { break-inside: avoid; }
+    a { color: var(--ink); }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>Rischer</b> | SILA KI</div>
+  <div class="claim">Ordnung vor Intelligenz.</div>
+</header>
+
+<main id="app">
+  <!-- Start -->
+  <section id="start">
+    <h1>AI-Act-Check für Betriebe</h1>
+    <p class="lead">In rund 10 Minuten sehen Sie, was der EU AI Act für Ihren Betrieb heute bedeutet, wo Sie gut aufgestellt sind und was Sie als Nächstes tun sollten.</p>
+    <div class="facts">
+      <p><b>So funktioniert es:</b> Sie beantworten 16 kurze Fragen. Danach erhalten Sie einen Bericht mit Ampel je Bereich, Ihren drei wichtigsten Schritten und den Fristen. Den Bericht speichern Sie als PDF.</p>
+      <p><b>Ihre Antworten bleiben bei Ihnen.</b> Die Auswertung läuft vollständig in Ihrem Browser. Es wird nichts an uns oder an Dritte übertragen und nichts gespeichert, außer Sie speichern den Bericht selbst.</p>
+    </div>
+    <label class="field" for="company">Name Ihres Betriebs (optional, erscheint nur auf Ihrem Bericht)</label>
+    <input type="text" id="company" autocomplete="organization" maxlength="80">
+    <div class="row">
+      <button class="btn" id="startBtn" type="button">Check starten</button>
+    </div>
+    <p class="small" style="margin-top:22px">Rechtsstand: 14. Dezember 2026. Der Check ist eine Orientierungshilfe und ersetzt keine Rechtsberatung.</p>
+  </section>
+
+  <!-- Questions -->
+  <section id="quiz" class="hidden" aria-live="polite">
+    <div class="progress" id="progress" aria-hidden="true"></div>
+    <div class="step-label" id="stepLabel"></div>
+    <h2 id="stepTitle"></h2>
+    <p class="why" id="stepWhy"></p>
+    <form id="stepForm" novalidate></form>
+    <p class="missing hidden" id="missing" role="alert">Bitte beantworten Sie alle Fragen auf dieser Seite.</p>
+    <div class="row">
+      <button class="ghost" id="backBtn" type="button">Zurück</button>
+      <button class="btn" id="nextBtn" type="button">Weiter</button>
+    </div>
+  </section>
+
+  <!-- Report -->
+  <section id="report" class="hidden"></section>
+</main>
+
+<footer class="bottom">
+  <span>Rischer SILA KI, Uwe Rischer, Dresden</span>
+  <span>Orientierungshilfe, keine Rechtsberatung. Rechtsstand 14.12.2026</span>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Content ----------
+  // score: 2 = gut, 1 = teilweise, 0 = Handlungsbedarf, null = trifft nicht zu
+  var STEPS = [
+    {
+      id: "profil",
+      title: "Ihr Betrieb",
+      why: "Damit der Bericht zu Ihrer Lage passt.",
+      questions: [
+        { id: "branche", text: "In welcher Branche sind Sie tätig?", type: "single", options: [
+          { v: "bau", t: "Handwerk oder Bau" },
+          { v: "planung", t: "Planungs- oder Ingenieurbüro, Architektur" },
+          { v: "kanzlei", t: "Kanzlei, Steuerberatung, Finanzen" },
+          { v: "dienst", t: "Handel oder Dienstleistung" },
+          { v: "produktion", t: "Produktion oder Industrie" },
+          { v: "sonst", t: "Andere Branche" }
+        ]},
+        { id: "groesse", text: "Wie viele Menschen arbeiten bei Ihnen?", type: "single", options: [
+          { v: "1", t: "1 bis 9" },
+          { v: "2", t: "10 bis 49" },
+          { v: "3", t: "50 bis 249" },
+          { v: "4", t: "250 oder mehr" }
+        ]},
+        { id: "tools", text: "Welche KI wird in Ihrem Betrieb genutzt?", hint: "Mehrere Antworten möglich. Auch wenn es nur einzelne Mitarbeitende sind.", type: "multi", options: [
+          { v: "text", t: "Chat-Assistenten wie ChatGPT, Copilot oder Gemini" },
+          { v: "fach", t: "KI-Funktionen in Fachsoftware, zum Beispiel Buchhaltung oder Branchensoftware" },
+          { v: "medien", t: "KI für Bilder, Videos oder Stimmen" },
+          { v: "bot", t: "Ein Chatbot oder KI-Assistent für Kunden, etwa auf der Website oder per WhatsApp" },
+          { v: "agent", t: "Eigene Automatisierungen oder KI-Agenten" },
+          { v: "none", t: "Keine, oder ich weiß es nicht", exclusive: true }
+        ]}
+      ]
+    },
+    {
+      id: "A",
+      title: "Überblick und Verantwortung",
+      why: "Ohne Überblick lässt sich keine Pflicht erfüllen. Das ist die Grundlage für alles Weitere.",
+      questions: [
+        { id: "a1", text: "Wissen Sie, welche KI-Werkzeuge Ihre Leute nutzen, auch auf dem Handy oder mit privaten Konten?", type: "single", options: [
+          { v: "2", t: "Ja, vollständig und schriftlich festgehalten" },
+          { v: "1", t: "Ungefähr, aber nicht aufgeschrieben" },
+          { v: "0", t: "Nein" }
+        ]},
+        { id: "a2", text: "Gibt es eine Person, die für den KI-Einsatz zuständig ist?", type: "single", options: [
+          { v: "2", t: "Ja, das ist klar festgelegt" },
+          { v: "1", t: "Jemand kümmert sich nebenbei, ohne Festlegung" },
+          { v: "0", t: "Nein" }
+        ]}
+      ]
+    },
+    {
+      id: "B",
+      title: "KI-Kompetenz Ihrer Mitarbeitenden",
+      why: "Artikel 4 AI Act: Wer KI einsetzt, muss Maßnahmen ergreifen, um die KI-Kompetenz seiner Leute zu fördern.",
+      questions: [
+        { id: "b1", text: "Haben die Mitarbeitenden, die KI nutzen, eine Einweisung oder Schulung bekommen?", type: "single", options: [
+          { v: "2", t: "Ja, alle, und es ist dokumentiert" },
+          { v: "1", t: "Teilweise, oder ohne Nachweis" },
+          { v: "0", t: "Nein" }
+        ]},
+        { id: "b2", text: "Gibt es schriftliche Regeln für die Nutzung von KI im Betrieb?", type: "single", options: [
+          { v: "2", t: "Ja, eine schriftliche KI-Richtlinie" },
+          { v: "1", t: "Nur mündliche Absprachen" },
+          { v: "0", t: "Nein" }
+        ]}
+      ]
+    },
+    {
+      id: "C",
+      title: "Daten und Geschäftsgeheimnisse",
+      why: "Das ist vor allem Datenschutzrecht (DSGVO). In der Praxis ist es oft das größte Risiko beim KI-Einsatz.",
+      questions: [
+        { id: "c1", text: "Werden Kunden-, Mitarbeiter- oder Projektdaten in KI-Werkzeuge eingegeben?", type: "single", options: [
+          { v: "2a", t: "Nein, das ist geregelt und wird nicht gemacht" },
+          { v: "2b", t: "Ja, aber nur in Business-Versionen mit Vertrag zur Auftragsverarbeitung" },
+          { v: "0a", t: "Ja, auch in kostenlosen oder privaten Versionen" },
+          { v: "0b", t: "Weiß ich nicht" }
+        ]},
+        { id: "c2", text: "Haben Sie für die genutzten KI-Dienste Business-Konten und, wo nötig, einen Vertrag zur Auftragsverarbeitung (AVV)?", type: "single", options: [
+          { v: "2", t: "Ja, für alle genutzten Dienste" },
+          { v: "1", t: "Für einen Teil" },
+          { v: "0", t: "Nein, oder ich weiß es nicht" }
+        ]}
+      ]
+    },
+    {
+      id: "D",
+      title: "Transparenz gegenüber Kunden",
+      why: "Artikel 50 AI Act, seit 2. August 2026: Menschen müssen erkennen können, wann sie mit KI sprechen oder KI-erzeugte, echt wirkende Inhalte sehen.",
+      questions: [
+        { id: "d1", text: "Sprechen Kunden mit einem Chatbot oder KI-Assistenten von Ihnen, etwa auf der Website, per WhatsApp oder am Telefon?", type: "single", options: [
+          { v: "na", t: "Nein" },
+          { v: "2", t: "Ja, und wir weisen klar darauf hin, dass es eine KI ist" },
+          { v: "0", t: "Ja, ohne Hinweis" }
+        ]},
+        { id: "d2", text: "Veröffentlichen Sie KI-erzeugte Bilder, Videos oder Stimmen, die echt wirken, zum Beispiel in der Werbung?", type: "single", options: [
+          { v: "na", t: "Nein" },
+          { v: "2", t: "Ja, und sie sind als KI-erzeugt gekennzeichnet" },
+          { v: "0", t: "Ja, ohne Kennzeichnung" }
+        ]}
+      ]
+    },
+    {
+      id: "E",
+      title: "Sensible Einsatzbereiche",
+      why: "Für KI in Personalfragen und einigen anderen Bereichen gelten ab 2. Dezember 2027 strenge Hochrisiko-Regeln. Wer jetzt damit anfängt, sollte das wissen.",
+      questions: [
+        { id: "e1", text: "Nutzen oder planen Sie KI für Personalthemen: Bewerbungen sichten, Leistung bewerten, über Beförderung oder Kündigung entscheiden, Aufgaben nach Verhalten zuteilen?", type: "single", options: [
+          { v: "na", t: "Nein" },
+          { v: "1", t: "Geplant" },
+          { v: "0", t: "Ja, das läuft schon" }
+        ]},
+        { id: "e2", text: "Prüfen Sie mit KI die Kreditwürdigkeit von Personen oder bewerten Sie damit Prüfungen und Ausbildungsleistungen?", type: "single", options: [
+          { v: "na", t: "Nein" },
+          { v: "0", t: "Ja" }
+        ]}
+      ]
+    },
+    {
+      id: "F",
+      title: "Verbotene Anwendungen und Ihre Rolle",
+      why: "Einige KI-Anwendungen sind seit 2. Februar 2025 verboten (Artikel 5). Außerdem klären wir, ob Sie nur Nutzer oder selbst Anbieter von KI sind.",
+      questions: [
+        { id: "f1", text: "Nutzen Sie KI, um Gefühle von Mitarbeitenden zu erkennen (etwa über Stimme oder Mimik), Menschen nach Merkmalen wie Herkunft, Religion oder Weltanschauung einzuordnen oder Personen anhand ihres Verhaltens zu bewerten?", type: "single", options: [
+          { v: "na", t: "Nein" },
+          { v: "1", t: "Ich bin mir nicht sicher" },
+          { v: "0", t: "Ja" }
+        ]},
+        { id: "f2", text: "Entwickeln oder verkaufen Sie selbst KI-Lösungen unter Ihrem eigenen Namen, zum Beispiel ein KI-Werkzeug für Ihre Kunden?", type: "single", options: [
+          { v: "no", t: "Nein, wir nutzen nur KI anderer Anbieter" },
+          { v: "yes", t: "Ja" }
+        ]},
+        { id: "f3", text: "Steuert oder überwacht KI bei Ihnen Maschinen oder Funktionen, die für die Sicherheit von Menschen wichtig sind?", type: "single", options: [
+          { v: "no", t: "Nein" },
+          { v: "yes", t: "Ja" }
+        ]}
+      ]
+    }
+  ];
+
+  var ANSWERS = {};
+  var current = 0;
+
+  // ---------- Helpers ----------
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function show(id) {
+    ["start", "quiz", "report"].forEach(function (s) { $(s).classList.toggle("hidden", s !== id); });
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- Quiz rendering ----------
+  function renderProgress() {
+    var p = $("progress");
+    p.innerHTML = "";
+    for (var i = 0; i < STEPS.length; i++) {
+      var s = document.createElement("span");
+      if (i < current) s.className = "done";
+      if (i === current) s.className = "now";
+      p.appendChild(s);
+    }
+  }
+
+  function renderStep() {
+    var step = STEPS[current];
+    renderProgress();
+    $("stepLabel").textContent = "Schritt " + (current + 1) + " von " + STEPS.length;
+    $("stepTitle").textContent = step.title;
+    $("stepWhy").textContent = step.why;
+    $("missing").classList.add("hidden");
+    $("backBtn").classList.toggle("hidden", current === 0);
+    $("nextBtn").textContent = current === STEPS.length - 1 ? "Bericht erstellen" : "Weiter";
+
+    var form = $("stepForm");
+    form.innerHTML = "";
+    step.questions.forEach(function (q) {
+      var fs = document.createElement("fieldset");
+      var html = "<legend>" + esc(q.text) + "</legend>";
+      if (q.hint) html += '<div class="hint">' + esc(q.hint) + "</div>";
+      q.options.forEach(function (o, i) {
+        var inputId = q.id + "_" + i;
+        var type = q.type === "multi" ? "checkbox" : "radio";
+        var saved = ANSWERS[q.id];
+        var checked = q.type === "multi" ? (saved && saved.indexOf(o.v) > -1) : saved === o.v;
+        html += '<label class="opt" for="' + inputId + '"><input type="' + type + '" id="' + inputId +
+          '" name="' + q.id + '" value="' + esc(o.v) + '"' + (checked ? " checked" : "") +
+          (o.exclusive ? ' data-exclusive="1"' : "") + "><span>" + esc(o.t) + "</span></label>";
+      });
+      fs.innerHTML = html;
+      form.appendChild(fs);
+    });
+
+    // exclusive option handling for multi
+    form.querySelectorAll('input[type=checkbox]').forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        if (!cb.checked) return;
+        var group = form.querySelectorAll('input[name="' + cb.name + '"]');
+        group.forEach(function (other) {
+          if (other === cb) return;
+          if (cb.dataset.exclusive || other.dataset.exclusive) other.checked = false;
+        });
+      });
+    });
+  }
+
+  function collectStep() {
+    var step = STEPS[current];
+    var form = $("stepForm");
+    var complete = true;
+    step.questions.forEach(function (q) {
+      if (q.type === "multi") {
+        var vals = Array.prototype.map.call(form.querySelectorAll('input[name="' + q.id + '"]:checked'), function (x) { return x.value; });
+        if (!vals.length) complete = false;
+        ANSWERS[q.id] = vals;
+      } else {
+        var sel = form.querySelector('input[name="' + q.id + '"]:checked');
+        if (!sel) complete = false;
+        ANSWERS[q.id] = sel ? sel.value : undefined;
+      }
+    });
+    return complete;
+  }
+
+  // ---------- Evaluation ----------
+  function num(v) {
+    if (v === undefined || v === "na" || v === null) return null;
+    return parseInt(String(v).charAt(0), 10);
+  }
+  function statusFrom(scores) {
+    var s = scores.filter(function (x) { return x !== null; });
+    if (!s.length) return "na";
+    if (s.indexOf(0) > -1) return "bad";
+    if (s.indexOf(1) > -1) return "warn";
+    return "ok";
+  }
+  var STATUS_TEXT = { ok: "Gut aufgestellt", warn: "Nachbessern", bad: "Handlungsbedarf", na: "Trifft nicht zu" };
+
+  function evaluate() {
+    var a = ANSWERS;
+    var tools = a.tools || [];
+    var usesAI = !(tools.length === 1 && tools[0] === "none");
+    var areas = [];
+    var todos = []; // {prio, text}
+
+    // A Überblick
+    var sA = statusFrom([num(a.a1), num(a.a2)]);
+    var A = { key: "A", title: "Überblick und Verantwortung", status: sA,
+      law: "Grundlage für alle Pflichten aus dem AI Act und der DSGVO.",
+      points: [] };
+    if (num(a.a1) < 2) A.points.push("Halten Sie fest, welche KI-Werkzeuge wofür genutzt werden, auch Handy-Apps und private Konten. Eine einfache Liste genügt für den Anfang.");
+    if (num(a.a2) < 2) A.points.push("Legen Sie eine zuständige Person fest. Sie muss kein Experte sein, aber Fragen bündeln und Entscheidungen anstoßen.");
+    if (sA === "ok") A.points.push("Sie haben den Überblick und eine klare Zuständigkeit. Halten Sie die Liste aktuell, wenn neue Werkzeuge dazukommen.");
+    areas.push(A);
+    if (num(a.a1) === 0) todos.push({ p: 3, t: "Eine Liste aller genutzten KI-Werkzeuge anlegen (Werkzeug, wer nutzt es, wofür, welche Daten)." });
+    if (num(a.a2) === 0) todos.push({ p: 4, t: "Eine verantwortliche Person für den KI-Einsatz benennen." });
+
+    // B Kompetenz
+    var sB = usesAI ? statusFrom([num(a.b1), num(a.b2)]) : "warn";
+    var B = { key: "B", title: "KI-Kompetenz der Mitarbeitenden", status: sB,
+      law: "Artikel 4 AI Act in der Fassung vom 27. Juli 2026: Betreiber von KI-Systemen ergreifen Maßnahmen, um die KI-Kompetenz ihres Personals zu fördern. Ein bestimmtes Niveau muss nicht garantiert werden. Die Maßnahmen sollen zu Wissen, Erfahrung und Einsatz der Personen passen.",
+      points: [] };
+    if (!usesAI) B.points.push("Sobald Mitarbeitende KI nutzen, auch nur einen Chat-Assistenten, greift Artikel 4. Planen Sie eine kurze Einweisung von Anfang an mit ein.");
+    if (num(a.b1) === 0) B.points.push("Eine Einweisung für alle, die KI nutzen, ist der einfachste Weg, Artikel 4 umzusetzen. Wichtig ist der Nachweis: wer, wann, welche Inhalte.");
+    if (num(a.b1) === 1) B.points.push("Ergänzen Sie die Einweisung für die übrigen Mitarbeitenden und dokumentieren Sie Teilnahme und Inhalte.");
+    if (num(a.b2) === 0) B.points.push("Schriftliche Regeln geben Ihren Leuten Sicherheit: welche Werkzeuge erlaubt sind, welche Daten tabu sind, wann ein Mensch prüfen muss.");
+    if (num(a.b2) === 1) B.points.push("Schreiben Sie die mündlichen Absprachen auf. Das ist zugleich Ihr Nachweis.");
+    if (sB === "ok") B.points.push("Schulung und Regeln sind vorhanden. Frischen Sie beides auf, wenn neue Werkzeuge oder Aufgaben dazukommen.");
+    areas.push(B);
+    if (usesAI && num(a.b1) === 0) todos.push({ p: 2, t: "Alle KI-Nutzer kurz einweisen und die Teilnahme dokumentieren (Artikel 4 AI Act)." });
+    if (usesAI && num(a.b2) === 0) todos.push({ p: 3, t: "Eine schriftliche KI-Richtlinie mit erlaubten Werkzeugen und Datenregeln einführen." });
+
+    // C Daten
+    var c1 = a.c1 || "";
+    var sC = statusFrom([num(c1), num(a.c2)]);
+    var C = { key: "C", title: "Daten und Geschäftsgeheimnisse", status: sC,
+      law: "Datenschutz-Grundverordnung: Personenbezogene Daten dürfen nur mit Rechtsgrundlage und, bei Dienstleistern, mit Vertrag zur Auftragsverarbeitung verarbeitet werden. Dazu kommt der Schutz Ihrer Geschäftsgeheimnisse.",
+      points: [] };
+    if (c1 === "0a") C.points.push("Kostenlose und private KI-Konten nutzen Eingaben teils zum Training und bieten keinen Vertrag zur Auftragsverarbeitung. Stoppen Sie die Eingabe von Kunden- und Mitarbeiterdaten dort.");
+    if (c1 === "0b") C.points.push("Klären Sie, ob personenbezogene Daten oder Projektdaten in KI-Werkzeugen landen. Das ist der häufigste blinde Fleck.");
+    if (num(a.c2) === 0) C.points.push("Stellen Sie auf Business-Konten um und schließen Sie, wo personenbezogene Daten verarbeitet werden, einen Vertrag zur Auftragsverarbeitung ab.");
+    if (num(a.c2) === 1) C.points.push("Prüfen Sie die übrigen Dienste und ziehen Sie Business-Konten und Verträge nach.");
+    C.points.push("Gut zu wissen: Sie können steuern, auf welches Wissen eine KI überhaupt zugreift, etwa mit einem abgegrenzten Datenbestand statt Zugriff auf den Firmenserver.");
+    areas.push(C);
+    if (c1 === "0a" || c1 === "0b") todos.push({ p: 1, t: "Keine Kunden- oder Mitarbeiterdaten mehr in kostenlose oder private KI-Konten eingeben. Regel sofort bekannt geben." });
+    if (num(a.c2) === 0) todos.push({ p: 2, t: "Business-Konten für die genutzten KI-Dienste einrichten und Verträge zur Auftragsverarbeitung abschließen." });
+
+    // D Transparenz
+    var sD = statusFrom([num(a.d1), num(a.d2)]);
+    var D = { key: "D", title: "Transparenz gegenüber Kunden", status: sD,
+      law: "Artikel 50 AI Act, gilt seit 2. August 2026: Wer Menschen mit einer KI sprechen lässt, muss darauf hinweisen, sofern es nicht offensichtlich ist. Echt wirkende KI-Bilder, -Videos und -Stimmen (Deepfakes) sind als KI-erzeugt offenzulegen.",
+      points: [] };
+    if (sD === "na") D.points.push("Derzeit kein Chatbot und keine echt wirkenden KI-Medien. Denken Sie an den Hinweis, sobald Sie so etwas einführen.");
+    if (num(a.d1) === 0) D.points.push("Ergänzen Sie beim Chatbot einen klaren Hinweis wie: „Sie schreiben mit einem KI-Assistenten.“ Am besten gleich zu Beginn des Gesprächs.");
+    if (num(a.d2) === 0) D.points.push("Kennzeichnen Sie echt wirkende KI-Bilder, -Videos und -Stimmen, etwa mit „KI-generiert“ direkt am Inhalt.");
+    if (sD === "ok") D.points.push("Hinweise und Kennzeichnung sind vorhanden. Prüfen Sie sie bei jeder neuen Kampagne und jedem neuen Kanal.");
+    areas.push(D);
+    if (num(a.d1) === 0) todos.push({ p: 1, t: "Beim Chatbot einen klaren Hinweis einbauen, dass Kunden mit einer KI sprechen (Artikel 50)." });
+    if (num(a.d2) === 0) todos.push({ p: 2, t: "Echt wirkende KI-Bilder, -Videos und -Stimmen als KI-erzeugt kennzeichnen (Artikel 50)." });
+
+    // E Hochrisiko
+    var sE = statusFrom([num(a.e1), num(a.e2)]);
+    var E = { key: "E", title: "Sensible Einsatzbereiche", status: sE === "bad" ? "warn" : sE,
+      law: "Anhang III AI Act: KI für Personalentscheidungen, Kreditwürdigkeit oder die Bewertung von Ausbildung gilt als Hochrisiko-KI. Die zugehörigen Pflichten gelten ab 2. Dezember 2027 (Verordnung (EU) 2026/1744).",
+      points: [] };
+    if (sE === "na") E.points.push("Kein Einsatz in Hochrisiko-Bereichen angegeben. Bleiben Sie bei Personalthemen vorsichtig: KI darf ordnen und vorbereiten, die Entscheidung über Menschen trifft ein Mensch.");
+    if (num(a.e1) !== null) E.points.push("Für KI bei Personalentscheidungen gelten ab 2. Dezember 2027 unter anderem menschliche Aufsicht, Protokollierung, Information der Beschäftigten und Nutzung nach Anleitung des Anbieters. Beginnen Sie jetzt mit der Vorbereitung und binden Sie den Betriebsrat ein, falls vorhanden.");
+    if (num(a.e2) === 0) E.points.push("Kreditwürdigkeit und Bewertung von Ausbildung sind ebenfalls Hochrisiko-Bereiche. Lassen Sie den konkreten Einsatz fachlich und rechtlich prüfen.");
+    E.points.push("Unabhängig vom AI Act gilt im Personalbereich schon heute: Entscheidungen, die Menschen erheblich betreffen, nicht allein einer KI überlassen (Artikel 22 DSGVO).");
+    areas.push(E);
+    if (num(a.e1) === 0 || num(a.e2) === 0) todos.push({ p: 3, t: "KI-Einsatz bei Personal- oder Bewertungsentscheidungen bis zum 2. Dezember 2027 auf die Hochrisiko-Pflichten vorbereiten und prüfen lassen." });
+
+    // F Verbote + Rolle
+    var f1 = num(a.f1);
+    var sF = f1 === null ? "ok" : (f1 === 0 ? "bad" : "warn");
+    if (a.f2 === "yes" || a.f3 === "yes") sF = sF === "bad" ? "bad" : "warn";
+    var F = { key: "F", title: "Verbotene Anwendungen und Ihre Rolle", status: sF,
+      law: "Artikel 5 AI Act, gilt seit 2. Februar 2025: Verboten sind unter anderem Emotionserkennung am Arbeitsplatz (außer aus medizinischen oder Sicherheitsgründen), biometrische Einordnung nach sensiblen Merkmalen und Bewertung von Personen nach ihrem Sozialverhalten (Social Scoring).",
+      points: [] };
+    if (f1 === 0) F.points.push("Stoppen Sie diese Anwendung und lassen Sie sie umgehend rechtlich prüfen. Für Verstöße gegen Artikel 5 sieht der AI Act die höchsten Bußgelder vor.");
+    if (f1 === 1) F.points.push("Klären Sie mit dem Anbieter des Werkzeugs, was es genau auswertet. Bei Unsicherheit bis zur Klärung nicht für diese Zwecke nutzen.");
+    if (f1 === null) F.points.push("Keine verbotenen Anwendungen angegeben.");
+    if (a.f2 === "yes") F.points.push("Wer KI-Lösungen unter eigenem Namen anbietet, kann als Anbieter gelten. Für Anbieter gelten deutlich mehr Pflichten als für reine Nutzer. Das sollte einzeln geprüft werden.");
+    else F.points.push("Sie nutzen KI anderer Anbieter. Damit sind Sie im Sinne des AI Act in der Regel Betreiber, nicht Anbieter. Das hält Ihre Pflichten überschaubar.");
+    if (a.f3 === "yes") F.points.push("KI mit Sicherheitsfunktion an Maschinen kann unter das Produktsicherheitsrecht und die Maschinenverordnung fallen. Bitte einzeln prüfen lassen.");
+    areas.push(F);
+    if (f1 === 0) todos.push({ p: 0, t: "Verbotene KI-Anwendung sofort stoppen und rechtlich prüfen lassen (Artikel 5)." });
+    if (f1 === 1) todos.push({ p: 1, t: "Beim Anbieter klären, ob das Werkzeug Gefühle erkennt oder Personen einordnet; bis dahin nicht dafür nutzen." });
+    if (a.f2 === "yes") todos.push({ p: 2, t: "Prüfen lassen, ob Sie für Ihre eigenen KI-Lösungen Anbieterpflichten haben." });
+
+    todos.sort(function (x, y) { return x.p - y.p; });
+    if (todos.length < 3) {
+      var fill = [
+        "Die Liste der KI-Werkzeuge halbjährlich prüfen und aktuell halten.",
+        "Eine kurze Auffrischung zur KI-Nutzung einplanen, wenn neue Werkzeuge eingeführt werden.",
+        "Prüfen, wo KI Ihrem Betrieb konkret Arbeit abnehmen kann, ohne neue Risiken zu schaffen."
+      ];
+      for (var i = 0; todos.length < 3 && i < fill.length; i++) todos.push({ p: 9, t: fill[i] });
+    }
+    return { areas: areas, todos: todos.slice(0, 3), usesAI: usesAI };
+  }
+
+  // ---------- Report ----------
+  function renderReport() {
+    var r = evaluate();
+    var company = ($("company").value || "").trim();
+    var date = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+    var count = { bad: 0, warn: 0, ok: 0 };
+    r.areas.forEach(function (x) { if (count[x.status] !== undefined) count[x.status]++; });
+
+    var h = "";
+    h += '<div class="report-head">';
+    h += "<h1>Ihr AI-Act-Bericht</h1>";
+    h += '<div class="meta">' + (company ? esc(company) + ", " : "") + "erstellt am " + date + ", Rechtsstand 14.12.2026</div>";
+    h += '<div class="summary">';
+    if (count.bad) h += '<span class="pill bad">' + count.bad + " × Handlungsbedarf</span>";
+    if (count.warn) h += '<span class="pill warn">' + count.warn + " × Nachbessern</span>";
+    if (count.ok) h += '<span class="pill ok">' + count.ok + " × Gut aufgestellt</span>";
+    h += "</div></div>";
+
+    h += "<h2>Ihre drei wichtigsten Schritte</h2>";
+    h += '<ol class="todo">';
+    r.todos.forEach(function (t) { h += "<li>" + esc(t.t) + "</li>"; });
+    h += "</ol>";
+
+    h += "<h2>Ihre Ergebnisse im Einzelnen</h2>";
+    r.areas.forEach(function (x) {
+      h += '<div class="area"><div class="area-head"><h3>' + esc(x.title) + '</h3><span class="status ' + x.status + '">' + STATUS_TEXT[x.status] + "</span></div>";
+      h += '<div class="area-body"><p class="law">' + esc(x.law) + "</p><ul>";
+      x.points.forEach(function (p) { h += "<li>" + esc(p) + "</li>"; });
+      h += "</ul></div></div>";
+    });
+
+    h += "<h2>Was gilt ab wann</h2>";
+    h += '<table class="dates"><thead><tr><th>Seit / ab</th><th>Was gilt</th></tr></thead><tbody>';
+    h += "<tr><td>2. Februar 2025</td><td>Verbotene KI-Anwendungen (Artikel 5)</td></tr>";
+    h += "<tr><td>27. Juli 2026</td><td>Neue Fassung Artikel 4: Maßnahmen zur Förderung der KI-Kompetenz</td></tr>";
+    h += "<tr><td>2. August 2026</td><td>Transparenzpflichten für Chatbots und KI-erzeugte Inhalte (Artikel 50)</td></tr>";
+    h += "<tr><td>2. Dezember 2026</td><td>Weitere Verbote, unter anderem KI zur Erzeugung nicht einvernehmlicher intimer Inhalte</td></tr>";
+    h += "<tr><td>2. Dezember 2027</td><td>Pflichten für Hochrisiko-KI nach Anhang III, etwa im Personalbereich</td></tr>";
+    h += "</tbody></table>";
+
+    h += '<div class="next">';
+    h += "<h3>Wie geht es weiter?</h3>";
+    h += "<p>Sie möchten Ihre Ergebnisse besprechen und wissen, wie Sie die Schritte mit wenig Aufwand umsetzen? Im <b>Auswertungsgespräch</b> gehen wir Ihren Bericht gemeinsam durch. Schicken Sie ihn vorab mit, dann starten wir direkt bei Ihrem Bedarf.</p>";
+    h += "<p>Sie wollen wissen, wo KI Ihrem Betrieb konkret Arbeit abnimmt? Dafür gibt es den <b>KI-Check Mittelstand</b>.</p>";
+    h += '<p class="small">Uwe Rischer, Rischer SILA KI. Termin buchen: [Buchungslink folgt]. E-Mail: [folgt]</p>';
+    h += "</div>";
+
+    h += '<div class="row noprint">';
+    h += '<button class="btn" type="button" id="printBtn">Bericht als PDF speichern</button>';
+    h += '<button class="ghost" type="button" id="editBtn">Antworten ändern</button>';
+    h += "</div>";
+    h += '<p class="small noprint">Tipp: Im Druckfenster „Als PDF speichern“ wählen.</p>';
+
+    h += '<p class="disclaimer">Dieser Bericht ist eine Orientierungshilfe auf Grundlage Ihrer eigenen Angaben und des Rechtsstands vom 14. Dezember 2026 (Verordnung (EU) 2024/1689 in der Fassung der Verordnung (EU) 2026/1744 sowie DSGVO). Er ersetzt keine Rechtsberatung und keine Prüfung im Einzelfall. Für Ihre Angaben und deren Umsetzung sind Sie selbst verantwortlich.</p>';
+
+    $("report").innerHTML = h;
+    $("printBtn").addEventListener("click", function () { window.print(); });
+    $("editBtn").addEventListener("click", function () { current = 0; renderStep(); show("quiz"); });
+    show("report");
+  }
+
+  // ---------- Wiring ----------
+  $("startBtn").addEventListener("click", function () { current = 0; renderStep(); show("quiz"); });
+  $("backBtn").addEventListener("click", function () { collectStep(); if (current > 0) { current--; renderStep(); window.scrollTo(0, 0); } });
+  $("nextBtn").addEventListener("click", function () {
+    if (!collectStep()) { $("missing").classList.remove("hidden"); return; }
+    if (current < STEPS.length - 1) { current++; renderStep(); window.scrollTo(0, 0); }
+    else { renderReport(); }
+  });
+})();
+</script>
+</body>
+</html>
